@@ -2,6 +2,7 @@ package expr
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 
 	"github.com/TacoContent/ironstate/internal/secrets"
@@ -287,20 +288,27 @@ func valueIn(needle, haystack any) bool {
 func typeTest(v any, test string) (bool, error) {
 	switch test {
 	case "mapping", "map":
-		_, ok := v.(map[string]any)
-		return ok, nil
+		return reflect.ValueOf(v).Kind() == reflect.Map, nil
 	case "boolean", "bool":
 		_, ok := v.(bool)
 		return ok, nil
 	case "string":
-		_, ok := v.(string)
-		return ok, nil
+		return reflect.ValueOf(v).Kind() == reflect.String, nil
 	case "number":
 		_, ok := isNumber(v)
 		return ok, nil
 	case "list":
 		_, ok := v.([]any)
 		return ok, nil
+	case "iterable", "sequence":
+		if v == nil {
+			return false, nil
+		}
+		switch reflect.TypeOf(v).Kind() {
+		case reflect.Array, reflect.Slice, reflect.Map, reflect.String:
+			return true, nil
+		}
+		return false, nil
 	case "defined":
 		return v != nil, nil
 	case "none", "null":

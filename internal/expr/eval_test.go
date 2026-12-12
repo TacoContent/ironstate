@@ -199,6 +199,71 @@ func TestIsTypeTests(t *testing.T) {
 	}
 }
 
+func TestIsIterable(t *testing.T) {
+	tests := []struct {
+		name  string
+		value any
+		want  bool
+	}{
+		{"empty string", "", true},
+		{"string", "abc", true},
+		{"empty list", []any{}, true},
+		{"typed slice", []string{"a"}, true},
+		{"array", [2]int{1, 2}, true},
+		{"empty map", map[string]any{}, true},
+		{"set", map[string]struct{}{"a": {}}, true},
+		{"nil", nil, false},
+		{"number", 3, false},
+		{"boolean", true, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := map[string]any{"v": tt.value}
+			if got := evalOK(t, "v is iterable", ctx); got != tt.want {
+				t.Fatalf("is iterable = %v, want %v", got, tt.want)
+			}
+			if got := evalOK(t, "v is not iterable", ctx); got != !tt.want {
+				t.Fatalf("is not iterable = %v, want %v", got, !tt.want)
+			}
+		})
+	}
+}
+
+func TestSequenceMappingString(t *testing.T) {
+	type namedString string
+	tests := []struct {
+		name                           string
+		value                          any
+		sequence, mapping, stringValue bool
+	}{
+		{"string", "", true, false, true},
+		{"named string", namedString("text"), true, false, true},
+		{"list", []any{}, true, false, false},
+		{"array", [1]int{1}, true, false, false},
+		{"map", map[string]any{}, true, true, false},
+		{"typed map", map[string]int{"x": 1}, true, true, false},
+		{"nil", nil, false, false, false},
+		{"number", 1, false, false, false},
+		{"boolean", true, false, false, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := map[string]any{"v": tt.value}
+			for _, test := range []struct {
+				name string
+				want bool
+			}{{"sequence", tt.sequence}, {"mapping", tt.mapping}, {"string", tt.stringValue}} {
+				if got := evalOK(t, "v is "+test.name, ctx); got != test.want {
+					t.Errorf("is %s = %v, want %v", test.name, got, test.want)
+				}
+				if got := evalOK(t, "v is not "+test.name, ctx); got != !test.want {
+					t.Errorf("is not %s = %v, want %v", test.name, got, !test.want)
+				}
+			}
+		})
+	}
+}
+
 func TestIsNullTestNameIsUnreachableLikeThePowerShellOriginal(t *testing.T) {
 	// 'null' is documented as an alias for the 'none' type-test (see
 	// Test-ExpressionTypeTest / typeTest), but the tokenizer lexes the bare

@@ -82,6 +82,13 @@ A bare path with no operator is checked for truthiness: `when: enable_extras`.
 | `boolean` / `bool` | `true` or `false` |
 | `mapping` / `map` | a map |
 | `list` | a list |
+| `iterable` | a string, list, array, or map (including empty values) |
+| `sequence` | a string, list, array, or map (including empty values) |
+
+Strings are iterable. To distinguish them from other iterable values, use
+`value is iterable and value is not string`.
+As in Jinja2, maps also pass `is sequence`; use `value is sequence and
+value is not mapping` to exclude them.
 
 Use type tests when a variable can hold a boolean **or** a map. A non-empty map is also "truthy", so `x == true` can't tell the two apart:
 

@@ -18,24 +18,20 @@ func (xgetHandler) RequiredTools() []string { return []string{"xget"} }
 
 var xgetToArgPattern = regexp.MustCompile(`^--to=(.+)$`)
 
-func xgetExpandedArgs(item map[string]any) []string {
+func xgetArgs(item map[string]any) []string {
 	var out []string
 	for _, raw := range asList(item["args"]) {
 		s, ok := raw.(string)
 		if !ok {
 			continue
 		}
-		if m := xgetToArgPattern.FindStringSubmatch(s); m != nil {
-			out = append(out, "--to="+resolvePath(m[1]))
-		} else {
-			out = append(out, s)
-		}
+		out = append(out, s)
 	}
 	return out
 }
 
 func xgetTargetPath(item map[string]any) string {
-	for _, arg := range xgetExpandedArgs(item) {
+	for _, arg := range xgetArgs(item) {
 		if m := xgetToArgPattern.FindStringSubmatch(arg); m != nil {
 			return m[1]
 		}
@@ -48,7 +44,7 @@ func (xgetHandler) Test(item map[string]any, name string, ctx engine.Context) (b
 	if target == "" {
 		return false, nil
 	}
-	return fileExists(target), nil
+	return fileExists(resolvePath(target)), nil
 }
 
 func (xgetHandler) Describe(item map[string]any, action engine.Action, ctx engine.Context) (string, error) {
@@ -57,7 +53,7 @@ func (xgetHandler) Describe(item map[string]any, action engine.Action, ctx engin
 		return "remove " + xgetTargetPath(item), nil
 	}
 	desc := "xget " + pkg
-	for _, a := range xgetExpandedArgs(item) {
+	for _, a := range xgetArgs(item) {
 		desc += " " + a
 	}
 	return desc, nil
@@ -65,7 +61,7 @@ func (xgetHandler) Describe(item map[string]any, action engine.Action, ctx engin
 
 func (xgetHandler) Install(item map[string]any, name string, ctx engine.Context) (engine.ExecResult, error) {
 	pkg := getString(item, "package")
-	args := append([]string{"install", pkg}, xgetExpandedArgs(item)...)
+	args := append([]string{"install", pkg}, xgetArgs(item)...)
 	result := runExternalCommand("xget", args)
 	if result.RC != 0 {
 		engine.Warn("xget %s exited with code %d", pkg, result.RC)
@@ -75,7 +71,7 @@ func (xgetHandler) Install(item map[string]any, name string, ctx engine.Context)
 
 func (xgetHandler) Uninstall(item map[string]any, name string, ctx engine.Context) (engine.ExecResult, error) {
 	pkg := getString(item, "package")
-	args := append([]string{"uninstall", pkg}, xgetExpandedArgs(item)...)
+	args := append([]string{"uninstall", pkg}, xgetArgs(item)...)
 	result := runExternalCommand("xget", args)
 	if result.RC != 0 {
 		engine.Warn("xget %s exited with code %d", pkg, result.RC)

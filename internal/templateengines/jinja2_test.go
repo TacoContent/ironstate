@@ -56,6 +56,7 @@ func TestRenderJinja2LanguageFeatures(t *testing.T) {
 		{"whitespace", "before \n{%- if true -%}\n after {%- endif %}\n", "beforeafter\n"},
 		{"default and kwargs", `{{ missing | default("fallback") }}|{{ "" | default("blank", boolean=true) }}`, "fallback|blank"},
 		{"configuration text", "{{ text }}\n", "<>&\"'\n"},
+		{"sequence literals", `{% if "x" is sequence %}S{% endif %}{% if {} is sequence %}M{% endif %}`, "SM"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			source := writeJinja2Source(t, t.TempDir(), "template.j2", tc.content)
@@ -106,6 +107,7 @@ func TestRenderJinja2Errors(t *testing.T) {
 		{"unknown filter", "{{ value | unknown_filter }}", "unknown_filter"},
 		{"filter failure", "{{ value | broken }}", "filter failed"},
 		{"filter kwargs", "{{ value | broken(argument=1) }}", "does not accept keyword arguments"},
+		{"sequence arguments", `{{ value is sequence(1) }}`, "sequence"},
 		{"missing include", `{% include "missing.j2" %}`, "missing.j2"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -48,10 +48,19 @@ func RenderJinja2(source string, ctx map[string]any, filters expr.Filters) (stri
 			}
 		}
 	}
+	tests := exec.NewTestSet(map[string]exec.TestFunction{}).Update(builtins.Tests)
+	if err := tests.Replace("sequence", func(_ *exec.Evaluator, value *exec.Value, args *exec.VarArgs) (bool, error) {
+		if reduced := args.ExpectNothing(); reduced.IsError() {
+			return false, reduced
+		}
+		return value.IsIterable(), nil
+	}); err != nil {
+		return "", fmt.Errorf("jinja2 test %q: %w", "sequence", err)
+	}
 	env := &exec.Environment{
 		Context:           exec.EmptyContext().Update(builtins.GlobalFunctions).Update(builtins.GlobalVariables),
 		Filters:           filterSet,
-		Tests:             builtins.Tests,
+		Tests:             tests,
 		ControlStructures: builtins.ControlStructures,
 		Methods:           builtins.Methods,
 	}

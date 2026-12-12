@@ -11,8 +11,11 @@ package templateengines
 
 import (
 	"fmt"
+	"reflect"
 	"regexp"
+	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/TacoContent/ironstate/internal/expr"
 )
@@ -73,10 +76,8 @@ func parseJinjaTag(inner string) (jinjaTag, error) {
 	return jinjaTag{}, fmt.Errorf("unknown or malformed '{%% %%}' tag: '%s'", inner)
 }
 
-// tokenizeJinja scans content for '{{ ... }}'/'{% ... %}' spans,
-// quote-aware (a filter argument's string literal can safely contain
-// '}}'/'%}') - ports Get-JinjaTemplateTokens. An unterminated tag leaves
-// the remainder as plain text.
+// tokenizeJinja scans expressions, tags, and comments. Expressions and
+// tags are quote-aware; an unterminated expression or tag remains plain text.
 func tokenizeJinja(content string) ([]jinjaToken, error) {
 	runes := []rune(content)
 	n := len(runes)
@@ -87,17 +88,18 @@ func tokenizeJinja(content string) ([]jinjaToken, error) {
 	for i < n {
 		openExpr := indexOfRunes(runes, i, "{{")
 		openTag := indexOfRunes(runes, i, "{%")
-		if openExpr < 0 && openTag < 0 {
+		openComment := indexOfRunes(runes, i, "{#")
+		if openExpr < 0 && openTag < 0 && openComment < 0 {
 			break
 		}
 
-		var open int
-		var closer string
-		isTag := false
-		if openTag < 0 || (openExpr >= 0 && openExpr < openTag) {
-			open, closer = openExpr, "}}"
-		} else {
-			open, closer, isTag = openTag, "%}", true
+		open, closer, kind := openExpr, "}}", jinjaTokExpr
+		if openTag >= 0 && (open < 0 || openTag < open) {
+			open, closer, kind = openTag, "%}", jinjaTokTag
+		}
+		isComment := openComment >= 0 && (open < 0 || openComment < open)
+		if isComment {
+			open, closer = openComment, "#}"
 		}
 
 		j := open + 2
@@ -105,7 +107,7 @@ func tokenizeJinja(content string) ([]jinjaToken, error) {
 		end := -1
 		for j < n {
 			c := runes[j]
-			if quote != 0 {
+			if !isComment && quote != 0 {
 				if c == '\\' && j+1 < n {
 					j += 2
 					continue
@@ -116,7 +118,7 @@ func tokenizeJinja(content string) ([]jinjaToken, error) {
 				j++
 				continue
 			}
-			if c == '\'' || c == '"' {
+			if !isComment && (c == '\'' || c == '"') {
 				quote = c
 				j++
 				continue
@@ -129,25 +131,46 @@ func tokenizeJinja(content string) ([]jinjaToken, error) {
 		}
 
 		if end < 0 {
-			break // unterminated tag - leave the rest of the content untouched
-		}
-
-		if open > textStart {
-			tokens = append(tokens, jinjaToken{Kind: jinjaTokText, Text: string(runes[textStart:open])})
-		}
-
-		inner := strings.TrimSpace(string(runes[open+2 : end]))
-		if isTag {
-			tag, err := parseJinjaTag(inner)
-			if err != nil {
-				return nil, err
+			if isComment {
+				return nil, fmt.Errorf("unterminated '{#' comment")
 			}
-			tokens = append(tokens, jinjaToken{Kind: jinjaTokTag, Tag: tag})
-		} else {
-			tokens = append(tokens, jinjaToken{Kind: jinjaTokExpr, Text: inner})
+			break
+		}
+
+		innerStart, innerEnd := open+2, end
+		textEnd := open
+		if innerStart < end && runes[innerStart] == '-' {
+			innerStart++
+			for textEnd > textStart && unicode.IsSpace(runes[textEnd-1]) {
+				textEnd--
+			}
+		}
+		trimRight := innerEnd > innerStart && runes[innerEnd-1] == '-'
+		if trimRight {
+			innerEnd--
+		}
+		if textEnd > textStart {
+			tokens = append(tokens, jinjaToken{Kind: jinjaTokText, Text: string(runes[textStart:textEnd])})
+		}
+		if !isComment {
+			inner := strings.TrimSpace(string(runes[innerStart:innerEnd]))
+			if kind == jinjaTokTag {
+				tag, err := parseJinjaTag(inner)
+				if err != nil {
+					return nil, err
+				}
+				tokens = append(tokens, jinjaToken{Kind: jinjaTokTag, Tag: tag})
+			} else {
+				tokens = append(tokens, jinjaToken{Kind: jinjaTokExpr, Text: inner})
+			}
 		}
 
 		i = end + 2
+		if trimRight {
+			for i < n && unicode.IsSpace(runes[i]) {
+				i++
+			}
+		}
 		textStart = i
 	}
 
@@ -420,8 +443,34 @@ func asAnyList(v any) []any {
 		return nil
 	case []any:
 		return val
+	}
+
+	value := reflect.ValueOf(v)
+	switch value.Kind() {
+	case reflect.String:
+		var items []any
+		for _, r := range value.String() {
+			items = append(items, string(r))
+		}
+		return items
+	case reflect.Slice, reflect.Array:
+		items := make([]any, value.Len())
+		for i := range items {
+			items[i] = value.Index(i).Interface()
+		}
+		return items
+	case reflect.Map:
+		keys := value.MapKeys()
+		sort.Slice(keys, func(i, j int) bool {
+			return fmt.Sprint(keys[i].Interface()) < fmt.Sprint(keys[j].Interface())
+		})
+		items := make([]any, len(keys))
+		for i, key := range keys {
+			items[i] = key.Interface()
+		}
+		return items
 	default:
-		return []any{val}
+		return []any{v}
 	}
 }
 

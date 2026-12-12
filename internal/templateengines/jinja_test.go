@@ -1,6 +1,7 @@
 package templateengines
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/TacoContent/ironstate/internal/filters"
@@ -76,6 +77,102 @@ func TestRenderJinjaUnterminatedTagLeavesRestUntouched(t *testing.T) {
 	}
 	if got != "before {{ unterminated" {
 		t.Fatalf("got %q", got)
+	}
+}
+
+func TestRenderJinjaWhitespaceControlAndComments(t *testing.T) {
+	tests := []struct {
+		name, input, want string
+	}{
+		{"tag left", "a \n{%- set x = 'b' %} {{ x }}", "a b"},
+		{"tag right", "a{% set x = 'b' -%}\n  {{ x }}", "ab"},
+		{"tag both", "a \n{%- if true -%}\n b \n{%- endif -%}\n c", "abc"},
+		{"expression left", "a \n{{- 'b' }} c", "ab c"},
+		{"expression right", "a {{ 'b' -}}\n c", "a bc"},
+		{"expression both", "a \t{{- 'b' -}}\r\n c", "abc"},
+		{"quoted closer", `a {{- "x-}}" -}} b`, "ax-}}b"},
+		{"unary minus", "a {{ -1 }} b", "a -1 b"},
+		{"comment", "a {# ' {{ invalid }} {% if #}\n b", "a \n b"},
+		{"comment left", "a \n{#- ignored #} b", "a b"},
+		{"comment right", "a {# ignored -#}\n b", "a b"},
+		{"comment both", "a \n{#- ignored -#}\n b", "ab"},
+		{"adjacent tags", "a {{ ' ' }}{%- set x = 'b' -%}{{ x }}", "a  b"},
+		{"loop", "{% for x in items -%}\n {{- x -}} \n{% endfor %}", "12"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := RenderJinja(tt.input, map[string]any{"items": []any{1, 2}}, filters.New())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestRenderJinjaUnterminatedComment(t *testing.T) {
+	_, err := RenderJinja("before {# unterminated", nil, filters.New())
+	if err == nil || !strings.Contains(err.Error(), "unterminated") {
+		t.Fatalf("expected unterminated comment error, got %v", err)
+	}
+}
+
+func TestRenderJinjaIterableLoop(t *testing.T) {
+	const tpl = `{% if value is iterable %}{% for item in value %}[{{ item }}]{% endfor %}{% else %}scalar{% endif %}`
+	tests := []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{"list", []any{"one", "two"}, "[one][two]"},
+		{"typed slice", []string{"one", "two"}, "[one][two]"},
+		{"array", [2]int{1, 2}, "[1][2]"},
+		{"string", "aé", "[a][é]"},
+		{"map keys", map[string]any{"b": 2, "a": 1}, "[a][b]"},
+		{"empty", "", ""},
+		{"nil", nil, "scalar"},
+		{"number", 3, "scalar"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := RenderJinja(tpl, map[string]any{"value": tt.value}, filters.New())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestRenderJinjaTypeTests(t *testing.T) {
+	const tpl = `{% if v is sequence %}S{% endif %}{% if v is mapping %}M{% endif %}{% if v is string %}T{% endif %}`
+	for _, tt := range []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{"string", "text", "ST"},
+		{"list", []any{}, "S"},
+		{"map", map[string]any{}, "SM"},
+		{"number", 1, ""},
+		{"nil", nil, ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := map[string]any{"v": tt.value}
+			got, err := RenderJinja(tpl, ctx, filters.New())
+			if err != nil || got != tt.want {
+				t.Fatalf("jinja got %q, err %v, want %q", got, err, tt.want)
+			}
+			source := writeJinja2Source(t, t.TempDir(), "types.j2", tpl)
+			got, err = RenderJinja2(source, ctx, filters.New())
+			if err != nil || got != tt.want {
+				t.Fatalf("jinja2 got %q, err %v, want %q", got, err, tt.want)
+			}
+		})
 	}
 }
 

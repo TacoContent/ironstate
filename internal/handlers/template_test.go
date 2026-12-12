@@ -141,7 +141,7 @@ func testBlockInFileTemplateField(t *testing.T, engineName string) {
 	t.Helper()
 	dir := t.TempDir()
 	src := filepath.Join(dir, "block.j2")
-	if err := os.WriteFile(src, []byte("managed: {{ value }}"), 0o600); err != nil {
+	if err := os.WriteFile(src, []byte("{# ignored #}{%- set label = 'managed' -%}\n{{ label }}: {{ value }}"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	dest := filepath.Join(dir, "dest.conf")

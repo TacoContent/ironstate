@@ -3,6 +3,8 @@ package handlers
 import (
 	"os"
 	"path/filepath"
+	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -48,26 +50,44 @@ func TestXgetHandlerInstallArgv(t *testing.T) {
 	}
 }
 
-func TestXgetHandlerInstallWithExpandedArgs(t *testing.T) {
-	rec := &recordingRunner{responses: []ironexec.Result{{RC: 0}}}
-	withRunner(t, rec)
+func TestXgetHandlerPreservesToArg(t *testing.T) {
+	for _, action := range []string{"install", "uninstall"} {
+		t.Run(action, func(t *testing.T) {
+			rec := &recordingRunner{responses: []ironexec.Result{{RC: 0}}}
+			withRunner(t, rec)
+			item := map[string]any{"package": "owner/repo", "args": []any{"--to=~/.local/bin with spaces", "--extract"}}
+			h := xgetHandler{}
+			var err error
+			if action == "install" {
+				_, err = h.Install(item, "", testCtx())
+			} else {
+				_, err = h.Uninstall(item, "", testCtx())
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := []string{action, "owner/repo", "--to=~/.local/bin with spaces", "--extract"}
+			if !reflect.DeepEqual(rec.calls[0], want) {
+				t.Fatalf("args = %q, want %q", rec.calls[0], want)
+			}
+		})
+	}
+}
 
-	h := xgetHandler{}
-	dir := t.TempDir()
-	target := filepath.Join(dir, "tool")
-	item := map[string]any{"package": "owner/repo", "args": []any{"--to=" + target, "--extract"}}
-	if _, err := h.Install(item, "", testCtx()); err != nil {
+func TestXgetHandlerChecksHomeRelativeTarget(t *testing.T) {
+	home := t.TempDir()
+	if runtime.GOOS == "windows" {
+		t.Setenv("USERPROFILE", home)
+	} else {
+		t.Setenv("HOME", home)
+	}
+	item := map[string]any{"package": "owner/repo", "args": []any{"--to=~/tool"}}
+	if err := os.WriteFile(filepath.Join(home, "tool"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if rec.exes[0] != "xget" {
-		t.Fatalf("exe = %q", rec.exes[0])
-	}
-	// --to should be resolved via resolvePath
-	if len(rec.calls[0]) < 3 {
-		t.Fatalf("args = %v", rec.calls[0])
-	}
-	if rec.calls[0][0] != "install" || rec.calls[0][1] != "owner/repo" {
-		t.Fatalf("args = %v", rec.calls[0])
+	installed, err := (xgetHandler{}).Test(item, "", testCtx())
+	if err != nil || !installed {
+		t.Fatalf("installed=%v err=%v, want true for home-relative target", installed, err)
 	}
 }
 
