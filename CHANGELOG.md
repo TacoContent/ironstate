@@ -1,4 +1,48 @@
 
+## [v0.18.1](https://github.com/tacocontent/ironstate/releases/tag/v0.18.1) - 2026-12-13
+
+### 🐛 BUG FIXES
+
+#### _GENERAL_
+
+- Removal of some tasks from ironstate -[@camalot](https://github.com/camalot)
+
+- Resolve invalid property on task -[@camalot](https://github.com/camalot)
+
+- Update how it gets the latest tag -[@camalot](https://github.com/camalot)
+
+- Ensure that jinja2 type test built-ins work -[@camalot](https://github.com/camalot)
+
+- Use ghcr.io as default for linuxserver/openssh-server -[@camalot](https://github.com/camalot)
+
+- Lint failure fix -[@camalot](https://github.com/camalot)
+
+
+## GitHub
+
+### 💛 Contributors
+
+
+- [@camalot](https://github.com/camalot)
+## 📈 Commit Statistics
+
+
+- `6` commits contributed to the release.
+- `18` days have passed between the first and last commit.
+- `6` commits parsed as conventional.
+- `0` linked issues detected in commits.
+- `47` days  have passed between releases.
+
+
+![Statistics](https://quickchart.io/chart?c={type:'bar',data:{labels:['Commits','Contributors','Days%20Between%20Commits','Conventional%20Commits','Referenced%20Links','Days%20Since%20Last%20Release'],datasets:[{label:'Release',data:[6,1,18,6,0,47]}]}})
+
+
+
+---
+
+
+**Full Changelog**: https://github.com/tacocontent/ironstate/compare/v0.18.0...v0.18.1
+
 ## [v0.18.0](https://github.com/tacocontent/ironstate/releases/tag/v0.18.0) - 2026-10-27
 
 ### 🚀 FEATURES
