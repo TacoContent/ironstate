@@ -81,7 +81,8 @@ func (s *AgentSource) download(ctx context.Context, platform string) (string, er
 	}
 	defer func() { _ = os.RemoveAll(work) }()
 
-	base, err := url.JoinPath(ReleaseBaseURL, "v"+s.Version)
+	// Escape the version so it cannot introduce extra path segments.
+	base, err := url.JoinPath(ReleaseBaseURL, url.PathEscape("v"+s.Version))
 	if err != nil {
 		return "", err
 	}
