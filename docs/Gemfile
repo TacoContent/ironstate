@@ -1,6 +1,9 @@
 source "https://rubygems.org"
 
 gem "jekyll", "~> 4.3"
+# liquid (a Jekyll dependency) requires bigdecimal, which is no longer a
+# default gem as of Ruby 3.4+ (the Dr. Jekyll image uses Ruby 4).
+gem "bigdecimal"
 gem "just-the-docs", "~> 0.10"
 gem "jekyll-remote-theme", "~> 0.5"
 gem "jekyll-seo-tag", "~> 2.9"
