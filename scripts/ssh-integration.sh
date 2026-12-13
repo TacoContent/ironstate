@@ -14,7 +14,8 @@ for tool in ssh ssh-keygen go; do
   fi
 done
 
-image="${IRONSTATE_SSHD_IMAGE:-lscr.io/linuxserver/openssh-server:latest}"
+# lscr.io
+image="${IRONSTATE_SSHD_IMAGE:-ghcr.io/linuxserver/openssh-server:latest}"
 work="$(mktemp -d)"
 name="ironstate-sshd-$$"
 cleanup() {
