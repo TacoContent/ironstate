@@ -79,10 +79,14 @@ func main() {
 
 In a playbook that declares `acme.hosts`, the filter above is available as `acme.hosts.fqdn`. It's also available as plain `fqdn`, unless a built-in filter, a [script filter](../filters/custom), or an earlier plugin already uses that name:
 
+{% raw %}
+
 ```yaml
 vars:
   host_fqdn: ${{ facts.computer_name | acme.hosts.fqdn('example.com') }}
 ```
+
+{% endraw %}
 
 - Filter names must be identifiers: a letter or underscore, then letters, digits, or underscores. ironstate refuses to load a plugin that declares any other name.
 - `value` and `args` arrive as JSON-like values: `nil`, `bool`, `float64` (every number), `string`, `[]any`, and `map[string]any`.

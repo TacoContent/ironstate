@@ -52,11 +52,15 @@ A plugin can also provide:
 - **Fact handlers.** A plugin handler can store its result as a fact, as the built-in `fact` handler does. Read it with `facts.<name>` in later tasks.
 - **Filters.** Use them in any `${{ }}` expression or `when:` condition, by their qualified name or, when nothing else claims it, by their bare name:
 
+{% raw %}
+
   ```yaml
   vars:
     host_label: ${{ facts.computer_name | acme.hosts.fqdn }}
     short_label: ${{ facts.computer_name | fqdn }}
   ```
+
+{% endraw %}
 
   A bare name never replaces a built-in or [playbook filter](../filters/custom) of the same name. If two plugins provide the same name, the plugin declared first wins. Use the qualified name to be sure which one runs.
 
