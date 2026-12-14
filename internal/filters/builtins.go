@@ -37,6 +37,7 @@ func registerBuiltins(r *Registry) {
 	r.Register("extension", filterExtension)
 	r.Register("env", filterEnv)
 	r.Register("contains", filterContains)
+	r.Register("string", filterString)
 	registerJSONFilters(r)
 	registerLookupFilter(r)
 }
@@ -59,6 +60,13 @@ func toStr(v any) string {
 		return s
 	}
 	return fmt.Sprintf("%v", v)
+}
+
+func filterString(value any, _ []any) (any, error) {
+	if value == nil {
+		return "", nil
+	}
+	return toStr(value), nil
 }
 
 func filterDefault(value any, args []any) (any, error) {

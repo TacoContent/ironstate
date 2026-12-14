@@ -33,6 +33,7 @@ Unless noted, a filter is **null-in/null-out**: piping `null` returns `null`.
 | [`merge`](#merge) | `...maps` or `...lists` | Deep-merge maps or concatenate lists. |
 | [`upper`](#upper--lower) / [`lower`](#upper--lower) | none | Change case. |
 | [`trim`](#trim) | none | Strip leading and trailing whitespace. |
+| [`string`](#string) | none | Convert a value to a string. |
 | [`quote`](#quote) | `quoteChar?` | Wrap in quotes. |
 | [`length`](#length) | none | String or list length. |
 | [`contains`](#contains) | `substring` | Substring test. |
@@ -155,6 +156,10 @@ Uppercase or lowercase. Non-string values are converted to strings first.
 ### `trim`
 
 Removes leading and trailing whitespace.
+
+### `string`
+
+Converts a value to a string. `null` becomes an empty string. Most useful when you need to ensure a value is treated as a string in subsequent filters or operations. `(value | string) == "123"`
 
 ### `quote`
 
