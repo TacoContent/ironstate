@@ -1,4 +1,63 @@
 
+## [v0.19.0](https://github.com/tacocontent/ironstate/releases/tag/v0.19.0) - 2027-01-01
+
+### 🚀 FEATURES
+
+#### _GENERAL_
+
+- Added 'string' builtin filter. -[@camalot](https://github.com/camalot)
+
+
+### 🐛 BUG FIXES
+
+#### _GENERAL_
+
+- Documentation fix for liquid syntax -[@camalot](https://github.com/camalot)
+
+- Blockinfile only removed when state:absent if content still matched exactly. -[@camalot](https://github.com/camalot)
+
+
+### 💼 OTHER
+
+#### _GENERAL_
+
+- Merge branch 'develop' of github.com:TacoContent/ironstate into develop -[@camalot](https://github.com/camalot)
+
+- Develop' of github.com:TacoContent/ironstate: -[@camalot](https://github.com/camalot)
+
+
+### 📚 DOCUMENTATION
+
+#### _GENERAL_
+
+- docs: update changelog for v0.18.2 -[@camalot](https://github.com/camalot)
+
+
+## GitHub
+
+### 💛 Contributors
+
+
+- [@camalot](https://github.com/camalot)
+## 📈 Commit Statistics
+
+
+- `6` commits contributed to the release.
+- `19` days have passed between the first and last commit.
+- `3` commits parsed as conventional.
+- `0` linked issues detected in commits.
+- `19` days  have passed between releases.
+
+
+![Statistics](https://quickchart.io/chart?c={type:'bar',data:{labels:['Commits','Contributors','Days%20Between%20Commits','Conventional%20Commits','Referenced%20Links','Days%20Since%20Last%20Release'],datasets:[{label:'Release',data:[6,1,19,3,0,19]}]}})
+
+
+
+---
+
+
+**Full Changelog**: https://github.com/tacocontent/ironstate/compare/v0.18.2...v0.19.0
+
 ## [v0.18.2](https://github.com/tacocontent/ironstate/releases/tag/v0.18.2) - 2026-12-13
 
 ### 🐛 BUG FIXES
