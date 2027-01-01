@@ -264,7 +264,6 @@ jobs:
           CHANGELOG_COMMIT_SHA: ${{ env.CHANGELOG_COMMIT_SHA }}
 
   documentation:
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       issues: read
@@ -273,18 +272,7 @@ jobs:
     needs:
       - release
       - version
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Dr. Jekyll Build
-        uses: camalot/actions/docs/drjekyll@v1.9.1
-        with:
-          input_dir: ./docs
-          output_dir: ./_site
-          jekyll_env: production
-          token: ${{ github.token }}
+    uses: $/.github/workflows/publish-documentation.yml
 
   chocolatey:
     permissions:
