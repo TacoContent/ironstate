@@ -35,7 +35,7 @@ builds:
       - -X github.com/TacoContent/ironstate/internal/cli.date={{.Date}}
     hooks:
       pre:
-        - go tool go-winres make --in winres/winres.json --arch={{ .Arch }} --product-version={{ .Version }} --file-version={{ .Version }} --out ./cmd/ironstate/rsrc
+        - go tool goversioninfo -64 -arm={{ eq .Arch "arm64" }} -file-version={{ .Version }} -product-version={{ .Version }} -ver-major={{ .Major }} -ver-minor={{ .Minor }} -ver-patch={{ .Patch }} -product-ver-major={{ .Major }} -product-ver-minor={{ .Minor }} -product-ver-patch={{ .Patch }} -o ./cmd/ironstate/rsrc_windows_{{ .Arch }}.syso winres/versioninfo.json
 
       post:
         # Per-arch, NOT a 'rsrc_*.syso' glob: goreleaser builds the amd64 and

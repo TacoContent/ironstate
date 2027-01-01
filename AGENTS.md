@@ -28,4 +28,4 @@
 - `ironstate` is dry-run by default. Real mutations require `--apply`; do not use `--apply` against the maintained sample playbook or inventory for routine verification.
 - Playbook `.env` and `.secrets` are loaded from the process current directory, not from the selected playbook directory. `.secrets` values are registered for redaction; keep credentials out of committed playbooks.
 - OS-specific behavior uses Go filename suffixes (for example `*_windows.go` and `*_other.go`). CI runs the full suite on Windows and Ubuntu, so keep both implementations and their tests valid.
-- Release packaging embeds Windows resources through `go tool go-winres` and generates `dist/ironstate.1` from `docs/_man/ironstate.md` via Pandoc. Use `task release:dry-run` to render release artifacts without publishing.
+- Release packaging embeds Windows resources through `go tool goversioninfo` and generates `dist/ironstate.1` from `docs/_man/ironstate.md` via Pandoc. Use `task release:dry-run` to render release artifacts without publishing.
