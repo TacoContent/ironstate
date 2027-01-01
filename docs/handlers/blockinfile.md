@@ -31,3 +31,5 @@ The `blockinfile` handler manages a marker-delimited block of text inside `dest`
 | `state` | no | `present` | `present` / `absent` / `latest` |
 
 \* One of `block` or `template` required unless `state` is `absent`.
+
+With `state: absent`, the block is located by its marker lines only and removed even if its content differs from `block`/`template`.

@@ -408,6 +408,12 @@ func TestBlockInFileInsertsAndUpdatesBlock(t *testing.T) {
 		t.Fatalf("expected exactly one BEGIN marker after update, content=%q", string(data))
 	}
 
+	// 'absent' must detect the block even when its content no longer matches.
+	stale := map[string]any{"dest": dest, "block": "changed", "state": "absent"}
+	if present, err := h.Test(stale, "task", testCtx()); err != nil || !present {
+		t.Fatalf("absent with stale content: present=%v err=%v", present, err)
+	}
+
 	if _, err := h.Uninstall(item, "task", testCtx()); err != nil {
 		t.Fatal(err)
 	}

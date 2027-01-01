@@ -191,6 +191,10 @@ func testBlockInFilePresent(item map[string]any, name string, ctx engine.Context
 	if r == nil {
 		return false, nil
 	}
+	// Removal targets the markers, so a block with outdated content still counts.
+	if state := itemState(item); state == "absent" || state == "removed" {
+		return true, nil
+	}
 	var existing []string
 	if r.EndIndex > r.BeginIndex+1 {
 		existing = lines[r.BeginIndex+1 : r.EndIndex]
