@@ -16,7 +16,7 @@ runs:
   using: "composite"
   steps:
     - name: Install IronState
-      uses: camalot/xget-action@v1
+      uses: camalot/xget-action@v1.4.3
       with:
         package: TacoContent/ironstate
         ignore: |
