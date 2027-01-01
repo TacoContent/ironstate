@@ -158,6 +158,8 @@ func runApply(cmd *cobra.Command, _ []string) (err error) {
 
 	out.message("gathering host facts")
 	hostFacts := facts.Gather()
+	// Not a host property, so it is set here rather than in facts.Gather.
+	hostFacts["is_dry_run"] = !cfg.Apply
 	out.message("loading playbook hierarchy")
 	doc, err := packages.LoadHierarchy(resolvedFile, hostFacts)
 	if err != nil {

@@ -62,6 +62,15 @@ tasks:
       name: local_bin_path
       value: ${{ local.bin_path | default('~/.local/bin') }}
 
+  - name: Ensure Local Binaries Path Exists
+    when:
+      - facts.local_bin_path is defined
+      - facts.local_bin_path | length > 0
+      - facts.local_bin_path | !exists
+    file:
+      path: ${{ local.bin_path | default('~/.local/bin') }}
+      state: directory
+
   - name: Verify Local Binaries Path Fact
     assert:
       that:
@@ -70,6 +79,7 @@ tasks:
         - facts.local_bin_path | exists
       fail_msg: "Local bin path fact is not defined or empty. Please define 'vars.local.bin_path' in your inventory or host vars."
       success_msg: "Local bin path fact is defined and valid. Path: ${{ facts.local_bin_path }}"
+
   - name: Include Windows Subsystem for Linux (WSL)
     include:
       name: roles/wsl

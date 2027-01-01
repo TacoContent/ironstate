@@ -40,6 +40,7 @@ Facts are gathered fresh at the start of every run.
 | `os_version` | Windows `major.minor.build`; macOS product version (`14.5`); Linux `VERSION_ID` (`24.04`) or, on rolling releases, the kernel release. |
 | `os_build` | Windows build number; `0` elsewhere. |
 | `is_admin` | Whether ironstate is running elevated. |
+| `is_dry_run` | `true` unless the run was started with `--apply`. |
 | `is_debian` / `debian_version` | Whether `/etc/debian_version` exists, and its contents. |
 | `shell_pwsh` / `pwsh_version` | Whether `pwsh` is on `PATH`, and its version (or `null`). |
 | `shell_bash` / `bash_version` | Same for `bash`. |
@@ -54,6 +55,18 @@ Read facts as `facts.<name>`, or by their bare name in `when`:
 ```yaml
 - log: { message: "Hello from ${{ facts.computer_name }} (${{ facts.distribution }})" }
   when: facts.platform == 'linux'
+```
+
+### Dry-runs
+
+`assert` tasks run even in a dry-run, so one that checks for something an earlier task would install fails before you apply. Use `facts.is_dry_run` to skip it:
+
+```yaml
+- name: Docker is installed
+  assert:
+    that:
+      - docker_version.rc == 0
+  when: not facts.is_dry_run
 ```
 
 ### Custom facts
