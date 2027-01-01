@@ -335,7 +335,7 @@ func (s *AgentSource) Resolve(ctx context.Context, platform string) (LocalAgent,
 	if candidate == "" {
 		arch, armSetting := path.Base(platform), ""
 		if arch == "armv7" {
-			arch, armSetting = "arm", " GOARM=7"
+			arch, armSetting = "arm", " GOARM=7,softfloat"
 		}
 		return LocalAgent{}, fmt.Errorf("no ironstate %s binary for %s; pass --agent-binary %s=<path> (e.g. built with GOOS=%s GOARCH=%s%s go build ./cmd/ironstate)",
 			s.Version, platform, platform, path.Dir(platform), arch, armSetting)
