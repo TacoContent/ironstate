@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/TacoContent/ironstate/internal/cli"
 	"github.com/TacoContent/ironstate/internal/remoteexec"
@@ -14,11 +15,17 @@ import (
 	"github.com/TacoContent/ironstate/internal/remoteexec/runstate"
 )
 
-const agentHelperEnv = "IRONSTATE_TEST_RUN_AGENT"
+const (
+	agentHelperEnv = "IRONSTATE_TEST_RUN_AGENT"
+	agentCrashEnv  = "IRONSTATE_TEST_CRASH_AGENT"
+)
 
 // TestMain lets the test binary act as the 'ironstate' agent when spawned
 // by LocalTransport, so the end-to-end tests need no prebuilt binary.
 func TestMain(m *testing.M) {
+	if os.Getenv(agentCrashEnv) == "1" {
+		os.Exit(3)
+	}
 	if os.Getenv(agentHelperEnv) == "1" {
 		if err := cli.Execute(); err != nil {
 			os.Exit(cli.ExitCodeFor(err))
@@ -248,6 +255,35 @@ tasks:
 	}
 	if result.Summary == nil || !result.Summary.Stopped || result.Summary.Stats.Failed != 1 {
 		t.Fatalf("summary = %+v", result.Summary)
+	}
+}
+
+func TestRunHostReturnsWhenAgentExitsWithoutDone(t *testing.T) {
+	playbook := filepath.Join(t.TempDir(), "site.yml")
+	writeFile(t, playbook, "tasks: []\n")
+	job, err := remoteexec.Prepare(remoteexec.JobSpec{Playbook: playbook})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = job.Close() })
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	returned := make(chan error, 1)
+	go func() {
+		transport := remoteexec.LocalTransport{Env: []string{agentCrashEnv + "=1"}}
+		_, err := remoteexec.RunHost(context.Background(), transport, exe, job, remoteexec.RunOptions{})
+		returned <- err
+	}()
+	select {
+	case err := <-returned:
+		if err == nil || !strings.Contains(err.Error(), "agent exited 3 without completing") {
+			t.Fatalf("err = %v", err)
+		}
+	case <-time.After(20 * time.Second):
+		t.Fatal("RunHost is still blocked after the agent exited")
 	}
 }
 

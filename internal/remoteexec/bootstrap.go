@@ -28,13 +28,14 @@ const (
 
 // Remote scripts run under 'sh -c' and are kept to one line with no '!'
 // so any login shell (bash, zsh, fish, tcsh) passes them through intact.
+// Tools are looked up with 'type': some BusyBox shells lack 'command'.
 const (
 	probeScript = `: ironstate-probe; ` +
 		`echo ` + probeBegin + `; echo "os=$(uname -s)"; echo "arch=$(uname -m)"; echo "uid=$(id -u)"; ` +
 		`base="${1:-${XDG_CACHE_HOME:-$HOME/.cache}/ironstate/agent}"; echo "agent_dir=$base"; ` +
 		`case "$(uname -s)" in Darwin) state="$HOME/Library/Caches/ironstate" ;; *) state="${XDG_CACHE_HOME:-$HOME/.cache}/ironstate" ;; esac; echo "state_dir=$state"; ` +
-		`if command -v sha256sum >/dev/null 2>&1; then echo sha=sha256sum; elif command -v shasum >/dev/null 2>&1; then echo sha=shasum; elif command -v openssl >/dev/null 2>&1; then echo sha=openssl; elif command -v busybox >/dev/null 2>&1 && busybox sha256sum /dev/null >/dev/null 2>&1; then echo sha=busybox; fi; ` +
-		`if command -v sudo >/dev/null 2>&1; then if sudo -n true >/dev/null 2>&1; then echo sudo=nopasswd; else echo sudo=password; fi; else echo sudo=missing; fi; ` +
+		`if type sha256sum >/dev/null 2>&1; then echo sha=sha256sum; elif type shasum >/dev/null 2>&1; then echo sha=shasum; elif type openssl >/dev/null 2>&1; then echo sha=openssl; elif type busybox >/dev/null 2>&1 && busybox sha256sum /dev/null >/dev/null 2>&1; then echo sha=busybox; fi; ` +
+		`if type sudo >/dev/null 2>&1; then if sudo -n true >/dev/null 2>&1; then echo sudo=nopasswd; else echo sudo=password; fi; else echo sudo=missing; fi; ` +
 		`t="$base/.probe.$$"; if mkdir -p "$base" && chmod 700 "$base" && echo "exit 0" > "$t" && chmod 700 "$t" && "$t"; then echo exec=ok; fi; rm -f "$t"; ` +
 		`echo ` + probeEnd
 

@@ -105,7 +105,7 @@ func (f *fakeTarget) Exec(ctx context.Context, cmd remoteexec.RemoteCommand, std
 		_, _ = io.WriteString(stdout, f.logData)
 	case strings.HasPrefix(script, "latest="):
 		_, _ = io.WriteString(stdout, "run-123")
-	case strings.HasPrefix(script, "if ! command -v flock"):
+	case strings.HasPrefix(script, "if ! type flock"):
 		f.cleaned = true
 	default:
 		f.t.Fatalf("unexpected script %q", script)

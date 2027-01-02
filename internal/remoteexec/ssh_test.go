@@ -3,6 +3,7 @@ package remoteexec
 import (
 	"encoding/base64"
 	"encoding/binary"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -152,6 +153,23 @@ func TestProbeScriptSupportsEmbeddedLinuxHashCommands(t *testing.T) {
 		if !strings.Contains(probeScript, tool) && !strings.Contains(hashSnippet, tool) {
 			t.Errorf("probe/hash scripts do not support %q", tool)
 		}
+	}
+}
+
+// Some embedded shells (BusyBox builds on routers) have no 'command' builtin.
+func TestProbeScriptWorksWithoutCommandBuiltin(t *testing.T) {
+	sh, err := exec.LookPath("sh")
+	if err != nil {
+		t.Skip("no sh on PATH")
+	}
+	cmd := exec.Command(sh, "-c", "command() { return 127; }; "+probeScript, "sh", "agent")
+	cmd.Dir = t.TempDir()
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("probe: %v\n%s", err, out)
+	}
+	if !strings.Contains(string(out), "\nsha=") {
+		t.Fatalf("no SHA-256 tool detected:\n%s", out)
 	}
 }
 

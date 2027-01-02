@@ -152,7 +152,7 @@ func CleanHost(ctx context.Context, host Host, opts HostOptions) error {
 			`$detached=Join-Path $s 'detached'; Get-ChildItem -LiteralPath $detached -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force} finally {$held.Dispose()}`
 		cmd = powerShellScript(script)
 	} else {
-		script := `if ! command -v flock >/dev/null 2>&1; then echo 'remote clean requires flock to protect active runs' >&2; exit 2; fi; ` +
+		script := `if ! type flock >/dev/null 2>&1; then echo 'remote clean requires flock to protect active runs' >&2; exit 2; fi; ` +
 			`mkdir -p "$2"; touch "$2/apply.lock"; ` +
 			`(flock -n 9 || { echo 'an apply is running; remote clean refused' >&2; exit 3; }; ` +
 			`for p in "$1"/*; do [ ! -e "$p" ] || rm -rf -- "$p"; done; ` +
