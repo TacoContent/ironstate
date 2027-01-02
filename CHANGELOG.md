@@ -1,4 +1,60 @@
 
+## [v0.19.2](https://github.com/tacocontent/ironstate/releases/tag/v0.19.2) - 2027-01-02
+
+### 🐛 BUG FIXES
+
+#### _GENERAL_
+
+- Fix the documentation step -[@camalot](https://github.com/camalot)
+
+- Set arm7 to use softfloat for devices that dont support hard-float chips -[@camalot](https://github.com/camalot)
+
+- Resolve failure when ssh exits early -[@camalot](https://github.com/camalot)
+
+- Use type instead of command to check for flock -[@camalot](https://github.com/camalot)
+
+
+### 💼 OTHER
+
+#### _GENERAL_
+
+- Merge branch 'develop' of github.com:TacoContent/ironstate into develop -[@camalot](https://github.com/camalot)
+
+- Develop' of github.com:TacoContent/ironstate: -[@camalot](https://github.com/camalot)
+
+
+### 📚 DOCUMENTATION
+
+#### _GENERAL_
+
+- docs: update changelog for v0.19.1 -[@camalot](https://github.com/camalot)
+
+
+## GitHub
+
+### 💛 Contributors
+
+
+- [@camalot](https://github.com/camalot)
+## 📈 Commit Statistics
+
+
+- `7` commits contributed to the release.
+- `1` day has passed between the first and last commit.
+- `4` commits parsed as conventional.
+- `0` linked issues detected in commits.
+- `1` day  has passed between releases.
+
+
+![Statistics](https://quickchart.io/chart?c={type:'bar',data:{labels:['Commits','Contributors','Days%20Between%20Commits','Conventional%20Commits','Referenced%20Links','Days%20Since%20Last%20Release'],datasets:[{label:'Release',data:[7,1,1,4,0,1]}]}})
+
+
+
+---
+
+
+**Full Changelog**: https://github.com/tacocontent/ironstate/compare/v0.19.1...v0.19.2
+
 ## [v0.19.1](https://github.com/tacocontent/ironstate/releases/tag/v0.19.1) - 2027-01-01
 
 ### 🐛 BUG FIXES
